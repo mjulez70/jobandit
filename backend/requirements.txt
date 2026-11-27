@@ -1,0 +1,11 @@
+fastapi==0.121.3
+uvicorn==0.44.0
+openai==2.8.1
+websockets==16.0
+pydantic==2.13.2
+starlette==0.50.0
+pyinstaller
+tiktoken
+python-docx
+python-multipart==0.0.20
+edge-tts==7.3.1

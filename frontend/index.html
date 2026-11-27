@@ -1,0 +1,677 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Windows Command Controller</title>
+  <link rel="stylesheet" href="vendor/highlight/vs2015.min.css">
+  <script src="vendor/highlight/highlight.min.js"></script>
+  <script src="js/backend-auth.js"></script>
+  <script src="js/format.js"></script>
+
+  <link rel="stylesheet" href="css/setup.css">
+  <link rel="stylesheet" href="css/app.css">
+
+</head>
+
+<body>
+  <!-- Session Error Popup -->
+  <div id="session-error-popup"
+    style="display: none; position: fixed; top: 15px; left: 50%; transform: translateX(-50%); background: rgba(10, 10, 18, 0.95); border: 1px solid rgba(255, 107, 107, 0.3); color: rgba(255, 107, 107, 0.85); padding: 8px 16px; border-radius: 12px; font-size: 11px; z-index: 20000; box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none; transition: opacity 0.2s ease; opacity: 0; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500;">
+    Please start the session first
+  </div>
+
+  <div id="setup-overlay">
+    <div class="setup-top-bar">
+      <div id="close-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </div>
+    </div>
+
+    <div class="setup-shell">
+      <form autocomplete="off" class="setup-form">
+        <div class="setup-header">
+          <div class="setup-header-left">
+            <h1 class="setup-title">Create Session</h1>
+            <div class="mode-switch" role="tablist">
+              <button type="button" class="setup-action-btn mode-btn on" data-mode="live">Live</button>
+              <button type="button" class="setup-action-btn mode-btn" data-mode="practice">Practice</button>
+            </div>
+          </div>
+          <div class="setup-header-actions">
+            <button id="btn-past-sessions" type="button" class="setup-action-btn">Past Sessions</button>
+            <button id="btn-guide" type="button" class="setup-action-btn">Guide</button>
+            <button id="btn-hotkeys-setup" type="button" class="setup-action-btn">Hotkeys</button>
+            <button id="btn-reset-app" type="button" class="setup-action-btn" style="color: rgba(255, 107, 107, 0.5);">Reset App</button>
+          </div>
+        </div>
+
+        <div class="setup-columns">
+          <div class="setup-col">
+            <div class="setup-group">
+              <div class="setup-group-title">Session Details</div>
+              <div class="setup-field">
+                <label class="setup-label" for="setup-session-name">Session Name <span
+                    class="setup-req">*</span></label>
+                <input type="text" id="setup-session-name" class="setup-input"
+                  placeholder="e.g., Google_Manager_Dec2025" autocomplete="off" />
+              </div>
+              <div class="setup-row">
+                <div class="setup-field">
+                  <label class="setup-label" for="setup-role">Target Role <span class="setup-req">*</span></label>
+                  <input type="text" id="setup-role" class="setup-input" placeholder="e.g., Data Engineer"
+                    autocomplete="off" />
+                </div>
+                <div class="setup-field">
+                  <label class="setup-label" for="setup-language">Language</label>
+                  <input type="text" id="setup-language" class="setup-input" placeholder="e.g., Python (default)"
+                    autocomplete="off" />
+                  <datalist id="language-options">
+                    <option value="Python"></option>
+                    <option value="Java"></option>
+                    <option value="Kotlin"></option>
+                    <option value="Scala"></option>
+                    <option value="Groovy"></option>
+                    <option value="C"></option>
+                    <option value="C++"></option>
+                    <option value="C#"></option>
+                    <option value="Objective-C"></option>
+                    <option value="JavaScript"></option>
+                    <option value="TypeScript"></option>
+                    <option value="PHP"></option>
+                    <option value="Ruby"></option>
+                    <option value="Perl"></option>
+                    <option value="Lua"></option>
+                    <option value="Rust"></option>
+                    <option value="Go"></option>
+                    <option value="Swift"></option>
+                    <option value="Assembly"></option>
+                    <option value="Bash"></option>
+                    <option value="PowerShell"></option>
+                    <option value="SQL"></option>
+                    <option value="PostgreSQL"></option>
+                    <option value="MySQL"></option>
+                    <option value="SQLite"></option>
+                    <option value="TSQL"></option>
+                    <option value="PLSQL"></option>
+                    <option value="BigQuery"></option>
+                    <option value="Snowflake"></option>
+                    <option value="Redshift"></option>
+                    <option value="Spark SQL"></option>
+                    <option value="PySpark"></option>
+                    <option value="Hive"></option>
+                    <option value="Presto"></option>
+                    <option value="Trino"></option>
+                    <option value="Databricks"></option>
+                    <option value="dbt"></option>
+                    <option value="R"></option>
+                    <option value="MATLAB"></option>
+                    <option value="Julia"></option>
+                    <option value="SAS"></option>
+                    <option value="Haskell"></option>
+                    <option value="Elixir"></option>
+                    <option value="Erlang"></option>
+                    <option value="F#"></option>
+                    <option value="Dart"></option>
+                    <option value="VBA"></option>
+                    <option value="COBOL"></option>
+                    <option value="Fortran"></option>
+                    <option value="Apex"></option>
+                  </datalist>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-group">
+              <div class="setup-group-title">Resume &amp; Preferences</div>
+              <div class="setup-field">
+                <label class="setup-label">Resume (.docx) <span class="setup-req">*</span></label>
+                <div class="setup-file-row">
+                  <input type="file" id="setup-resume" accept=".docx" style="display: none;" />
+                  <button type="button" id="resume-btn" class="setup-file-btn"
+                    onclick="document.getElementById('setup-resume').click()">Choose File</button>
+                  <span id="resume-filename" class="setup-file-name">No file selected</span>
+                  <button type="button" id="resume-detach-btn" class="setup-icon-btn" style="display: none;">&times;</button>
+                </div>
+              </div>
+              <div class="setup-checks practice-only">
+                <div class="setup-check-row">
+                  <label class="setup-label" for="setup-practice-focus-label" style="margin: 0;">Focus</label>
+                  <input type="text" id="setup-practice-focus-label" class="setup-input setup-focus-input" readonly
+                    autocomplete="off" value="Mixed (7 questions + 2 coding)" />
+                  <input type="hidden" id="setup-practice-focus" value="mixed" />
+                </div>
+              </div>
+              <div class="setup-checks live-only">
+                <div class="setup-check-row">
+                  <label class="setup-check"><input type="checkbox" id="setup-esl" /><span>ESL Mode</span></label>
+                  <label class="setup-check"><input type="checkbox" id="setup-short-responses" /><span>Cue
+                      Mode</span></label>
+                  <label class="setup-check"><input type="checkbox" id="setup-smart" /><span>Smart
+                      Interview</span></label>
+                  <button type="button" id="checks-info-btn" class="setup-info-link"
+                    style="background:none;border:none;padding:0;font:inherit;cursor:pointer;color:rgba(100,255,150,0.65);font-size:10px;font-weight:500;">(?)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-group setup-group-grow">
+              <div class="setup-group-title">Job Description <span class="setup-req">*</span></div>
+              <div class="setup-field setup-field-grow">
+                <textarea id="setup-jobdesc" class="setup-textarea" autocomplete="off"
+                  placeholder="Paste job description here..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-col">
+            <div class="setup-group">
+              <div class="setup-group-title">Credentials</div>
+              <div class="setup-field">
+                <label class="setup-label" for="setup-apikey">
+                  OpenAI API Key <span class="setup-req">*</span> <span id="apikey-info" class="setup-info-link">(?)</span>
+                </label>
+                <input type="password" id="setup-apikey" class="setup-input" placeholder="sk-..."
+                  autocomplete="new-password" />
+              </div>
+              <div class="setup-field practice-only">
+                <label class="setup-label setup-label-row" for="setup-groq-key">
+                  <span>Groq API Key <span id="groq-info" class="setup-info-link">(?)</span></span>
+                  <span class="setup-fallback-note">Leave empty to use your OpenAI key</span>
+                </label>
+                <input type="password" id="setup-groq-key" class="setup-input" placeholder="gsk_... (optional, free)"
+                  autocomplete="new-password" />
+              </div>
+            </div>
+
+            <div class="setup-group setup-group-grow" id="points-group">
+              <div class="setup-group-title setup-title-row">
+                <span>Talking Points <button type="button" id="points-info-btn" class="setup-info-link"
+                    style="background:none;border:none;padding:0;font:inherit;cursor:pointer;color:rgba(100,255,150,0.65);font-size:10px;font-weight:500;">(?)</button></span>
+                <button type="button" id="btn-generate-points" class="setup-file-btn setup-title-btn">Generate</button>
+              </div>
+              <div class="setup-field setup-field-grow">
+                <textarea id="setup-talking-points" class="setup-textarea" autocomplete="off"
+                  placeholder="Optional. Generate a brief from your resume + JD, then edit it."></textarea>
+              </div>
+            </div>
+
+            <div class="setup-group" id="console-group">
+              <div class="setup-group-title setup-title-row">
+                <span>Backend Console</span>
+                <span id="console-toggle" class="console-toggle">[expand]</span>
+              </div>
+              <div class="setup-field setup-field-grow">
+                <div id="backend-terminal" class="backend-terminal"
+                  style="overflow-y: auto; overflow-x: hidden; max-height: 180px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent;">
+                  <span class="term-line term-dim">Waiting for
+                    backend...</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <div id="setup-status" class="setup-status-line"></div>
+          <div class="setup-footer-row">
+            <label class="setup-disclaimer">
+              <input type="checkbox" id="setup-disclaimer-agree" disabled
+                style="cursor: pointer; accent-color: rgba(100, 255, 150, 0.6);" />
+              <span>I agree to the <span id="btn-ethical-open" class="setup-info-link">Ethical Usage Policy</span> <span
+                  class="setup-req">*</span></span>
+            </label>
+            <button id="btn-start-session" type="button" class="setup-cta">Create Session</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="setup-bottom-meta">
+      <a class="coffee-link" href="#" target="_blank">&#9749; Buy me a coffee</a>
+      <span class="setup-sep">|</span>
+      <span class="app-version">v2.0.0</span>
+      <span class="setup-sep">|</span>
+      <span id="check-update-btn" class="setup-meta-link">Check for updates</span>
+    </div>
+  </div>
+
+  <!-- Past Sessions Modal -->
+  <div id="past-sessions-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 8, 16, 0.92); z-index: 10001; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(24, 24, 36, 0.98); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px 28px; max-width: 500px; width: 90%; max-height: 70vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <span
+          style="color: rgba(100,255,150,0.85); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Past
+          Sessions</span>
+        <button id="close-past-sessions" type="button"
+          style="background: none; border: none; color: rgba(255,255,255,0.35); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; border-radius: 8px; transition: all 0.15s;"
+          onmouseover="this.style.color='#ff5555'"
+          onmouseout="this.style.color='rgba(255,255,255,0.35)'">&times;</button>
+      </div>
+      <div id="past-sessions-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+        <div style="color: rgba(255,255,255,0.4); font-size: 12px; text-align: center; padding: 20px;">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session History Modal -->
+  <div id="session-history-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 8, 16, 0.92); z-index: 10002; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(24, 24, 36, 0.98); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px 28px; max-width: 580px; width: 72%; max-height: 64vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <span id="session-history-title"
+          style="color: rgba(100,255,150,0.85); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Session
+          History</span>
+        <button id="close-session-history" type="button"
+          style="background: none; border: none; color: rgba(255,255,255,0.35); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; border-radius: 8px; transition: all 0.15s;"
+          onmouseover="this.style.color='#ff5555'"
+          onmouseout="this.style.color='rgba(255,255,255,0.35)'">&times;</button>
+      </div>
+      <div id="session-history-list"
+        style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;">
+        <div style="color: rgba(255,255,255,0.4); font-size: 12px; text-align: center; padding: 20px;">No history</div>
+      </div>
+      <div
+        style="display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+        <button id="btn-resume-session" type="button"
+          style="flex: 1; padding: 10px 0; background: rgba(100, 255, 150, 0.08); border: 1px solid rgba(100, 255, 150, 0.2); border-radius: 8px; color: rgba(100, 255, 150, 0.7); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; transition: all 0.2s;"
+          onmouseover="this.style.color='rgba(100,255,150,0.95)'; this.style.borderColor='rgba(100,255,150,0.4)'; this.style.background='rgba(100,255,150,0.12)';"
+          onmouseout="this.style.color='rgba(100,255,150,0.7)'; this.style.borderColor='rgba(100,255,150,0.2)'; this.style.background='rgba(100,255,150,0.08)';">Resume
+          Session</button>
+        <button id="btn-critique-session" type="button"
+          style="flex: 1; padding: 10px 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; transition: all 0.2s;"
+          onmouseover="this.style.color='rgba(255,255,255,0.7)'; this.style.borderColor='rgba(255,255,255,0.2)';"
+          onmouseout="this.style.color='rgba(255,255,255,0.5)'; this.style.borderColor='rgba(255,255,255,0.1)';">Critique</button>
+        <button id="btn-close-history" type="button"
+          style="flex: 1; padding: 10px 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; transition: all 0.2s;"
+          onmouseover="this.style.color='rgba(255,255,255,0.7)'; this.style.borderColor='rgba(255,255,255,0.2)';"
+          onmouseout="this.style.color='rgba(255,255,255,0.5)'; this.style.borderColor='rgba(255,255,255,0.1)';">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ethical Usage Modal -->
+  <div id="ethical-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 10, 10, 0.95); z-index: 20002; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(30, 30, 30, 0.98); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 25px; max-width: 500px; width: 90%; display: flex; flex-direction: column; gap: 15px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span
+          style="color: rgba(255,255,255,0.6); font-size: 13px; text-transform: uppercase; letter-spacing: 2px;">Ethical
+          Usage Policy</span>
+        <button id="close-ethical-modal" type="button"
+          style="background: none; border: none; color: rgba(255,255,255,0.5); font-size: 20px; cursor: pointer;">&times;</button>
+      </div>
+      <div
+        style="color: rgba(255,255,255,0.85); font-size: 13px; line-height: 1.6; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+        <p style="margin-top: 0; color: rgba(100, 255, 150, 0.9); font-weight: 600;">By creating or loading a session,
+          you acknowledge and agree to the following:</p>
+        <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <li><strong>No Liability:</strong> The developer assumes zero liability for your interview outcomes, lost job
+            opportunities, or account bans on platforms like Zoom, Teams, or HackerRank.</li>
+          <li><strong>Not a Substitute for Competence:</strong> This tool provides real-time generative feedback, which
+            may contain technical inaccuracies. It is your responsibility to vet the context and correctness of the AI.
+          </li>
+          <li><strong>System Environment:</strong> You acknowledge that system updates, third-party antivirus software,
+            or changes to your audio drivers may disrupt this application. We do not provide localized IT support.</li>
+          <li><strong>Provided "As-Is":</strong> This software is free and provided without warranty.</li>
+        </ul>
+      </div>
+      <button id="btn-ethical-agree-modal" type="button"
+        style="width: 100%; padding: 12px; background: rgba(100, 255, 150, 0.1); border: 1px solid rgba(100, 255, 150, 0.3); border-radius: 8px; color: rgba(100, 255, 150, 0.8); cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px;">Acknowledge
+        & Close</button>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div id="guide-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 8, 16, 0.92); z-index: 10001; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(24, 24, 36, 0.98); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px 28px; max-width: 620px; width: 95%; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span
+          style="color: rgba(100,255,150,0.85); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Guide</span>
+        <button id="close-guide" type="button"
+          style="background: none; border: none; color: rgba(255,255,255,0.35); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; border-radius: 8px; transition: all 0.15s;"
+          onmouseover="this.style.color='#ff5555'"
+          onmouseout="this.style.color='rgba(255,255,255,0.35)'">&times;</button>
+      </div>
+      <div
+        style="flex: 1; overflow-y: auto; color: rgba(255,255,255,0.7); font-size: 12px; line-height: 1.6; padding-right: 8px;">
+        <div style="margin-bottom: 14px;">
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            About</div>
+          <p style="margin: 0;">Interview Assistant helps you ace technical interviews by transcribing audio, capturing
+            screenshots, and generating AI-powered responses and coding solutions using your resume and job description
+            context.</p>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            Why This App?</div>
+          <p style="margin: 0 0 6px 0;">Free, with no time limits and no subscription. You only pay OpenAI for what you use
+            (typically $0.05 - $2.00 per hour depending on the model), and Practice mode is free with a Groq key.</p>
+          <p style="margin: 0;">If it helped you, you can support it: <a class="coffee-link" href="#" target="_blank">&#9749; Buy me a coffee</a></p>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            Keyboard Shortcuts</div>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 5px 14px;">
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+R</span><span>Start/Stop
+              System Audio Recording</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+M</span><span>Start/Stop
+              Microphone Recording</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+K</span><span>Screenshot
+              + Immediate AI Solution (no context save)</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+S</span><span>Screenshot
+              + Save to Context for Future Use</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Enter</span><span>Process
+              Transcript with AI</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Backspace</span><span>Clear
+              Transcript</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Q</span><span>Toggle
+              Mini Mode / Main Window</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Shift+Q</span><span>Quit
+              App</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+U</span><span>Scroll
+              AI Response Up</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+I</span><span>Scroll
+              AI Response Down</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Shift++</span><span>Increase
+              App Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Shift+-</span><span>Decrease
+              App Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Shift+O</span><span>Return
+              to Original Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+↑↓←→</span><span>Move
+              App in Arrow Direction</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+F</span><span>Maximize
+              AI Response View</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+C</span><span>Toggle
+              Convo Window</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+Shift++</span><span>Increase
+              Convo Window Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+Shift+-</span><span>Decrease
+              Convo Window Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+Shift+O</span><span>Reset
+              Convo Window Size</span>
+            <span
+              style="color: rgba(100,255,150,0.8); font-family: monospace; font-size: 11px;">Ctrl+Alt+Shift+↑↓←→</span><span>Move
+              Convo Window</span>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            How It Works</div>
+          <ol style="margin: 0; padding-left: 20px;">
+            <li>Create a session with your resume, API key, and job description</li>
+            <li>Click Start to begin the session timer</li>
+            <li>Use System Audio (Ctrl+R) to capture interviewer's questions</li>
+            <li>Use Microphone (Ctrl+M) to capture your own speech</li>
+            <li>Use Screenshot (Ctrl+K) for instant AI solutions without saving</li>
+            <li>Use Screenshot (Ctrl+S) to save context for later AI reference</li>
+            <li>AI generates responses as if YOU are answering, using your resume</li>
+          </ol>
+        </div>
+        <div>
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            Tips</div>
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>Use Ctrl+Q to minimize to stealth mode - invisible to screen sharing</li>
+            <li>Use Ctrl+Shift++ and Ctrl+Shift+- to resize the app</li>
+            <li>Use Ctrl+Alt+Arrow keys to move the app around</li>
+            <li>Ctrl+S saves screenshots for context, Ctrl+K gives immediate answers</li>
+            <li>All conversations are saved to your session folder</li>
+          </ul>
+        </div>
+        <div style="margin-top: 14px;">
+          <div
+            style="color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+            API Key & Pricing</div>
+          <p style="margin: 0 0 8px 0;">You need your own OpenAI API key to use this app.</p>
+          <p style="margin: 0 0 8px 0;"><strong>How to get one:</strong> Go to platform.openai.com → Sign up → API Keys
+            → Create new key (starts with sk-)</p>
+          <p style="margin: 0 0 8px 0;"><strong>Why this is cheap:</strong> Similar apps charge $30-100/month. With your
+            own API key, you pay only for what you use!</p>
+          <p style="margin: 0;"><strong>Example costs:</strong> 50 AI responses ≈ $0.15-$0.30 • Full 2-hour interview ≈
+            $0.50-$1.00 • That's 10-100x cheaper than competitors! Add $5-10 credit to start.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hotkeys Modal -->
+  <div id="hotkeys-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 8, 16, 0.92); z-index: 10001; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(24, 24, 36, 0.98); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px 28px; max-width: 720px; width: 92%; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span
+          style="color: rgba(100,255,150,0.85); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Keyboard
+          Shortcuts</span>
+        <button id="close-hotkeys" type="button"
+          style="background: none; border: none; color: rgba(255,255,255,0.35); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; border-radius: 8px; transition: all 0.15s;"
+          onmouseover="this.style.color='#ff5555'"
+          onmouseout="this.style.color='rgba(255,255,255,0.35)'">&times;</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px;">
+        <div>
+          <div
+            style="color: rgba(255,255,255,0.35); font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px;">
+            Core Controls</div>
+          <div
+            style="display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; color: rgba(255,255,255,0.65); font-size: 11px; line-height: 1.5;">
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+R</span><span>Toggle
+              System Audio</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+M</span><span>Toggle
+              Mic Audio</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+K</span><span>Screenshot
+              + Quick Solve</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+S</span><span>Screenshot
+              + Save Context</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+Enter</span><span>Process
+              Transcript</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+Backspace</span><span>Clear
+              Transcript</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+Q</span><span>Toggle
+              Mini Mode</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+Shift+Q</span><span>Quit
+              App</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+F</span><span>Maximize
+              AI Response</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Ctrl+Alt+A</span><span>Toggle Smart Interview</span>
+            <span
+              style="color: rgba(100,255,150,0.75); font-family: monospace; font-weight: 600; font-size: 10px;">Space</span><span>Practice: end your answer</span>
+          </div>
+        </div>
+        <div>
+          <div
+            style="color: rgba(255,255,255,0.35); font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px;">
+            Window &amp; Layout</div>
+          <div
+            style="display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; color: rgba(255,255,255,0.5); font-size: 11px; line-height: 1.5;">
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+U / I</span><span>Scroll AI
+              Response</span>
+            <span style="font-family: monospace; font-size: 10px;">↑ / ↓, PgUp / PgDn</span><span>Scroll AI Response (app focused)</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Shift+Plus</span><span>Increase App Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Shift+Minus</span><span>Decrease App Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Shift+O</span><span>Reset App Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+Arrows</span><span>Move App Window</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+C</span><span>Toggle Convo Window</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+Shift+Plus</span><span>Increase Convo
+              Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+Shift+Minus</span><span>Decrease Convo
+              Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+Shift+O</span><span>Reset Convo Size</span>
+            <span style="font-family: monospace; font-size: 10px;">Ctrl+Alt+Shift+Arrows</span><span>Move Convo
+              Window</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert/Confirm Modal -->
+  <div id="custom-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 10, 10, 0.9); z-index: 10002; align-items: center; justify-content: center;">
+    <div
+      style="background: rgba(30, 30, 30, 0.98); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 20px; max-width: 400px; width: 90%; display: flex; flex-direction: column; gap: 15px;">
+      <div id="custom-modal-message"
+        style="color: rgba(255,255,255,0.8); font-size: 13px; line-height: 1.5; text-align: center;"></div>
+      <div id="custom-modal-buttons" style="display: flex; gap: 10px; justify-content: center;">
+        <button id="custom-modal-ok"
+          style="padding: 10px 24px; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;">OK</button>
+        <button id="custom-modal-cancel"
+          style="display: none; padding: 10px 24px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mini-icon">
+    <div class="mini-dot"></div>
+  </div>
+
+  <div id="main-container">
+    <div id="controls">
+      <button id="btn-system" class="btn">System</button>
+      <button id="btn-mic" class="btn">Mic</button>
+      <div class="screen-btn-group"
+        style="display: flex; flex-direction: column; flex: 1; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; overflow: hidden; gap: 0;">
+        <button id="btn-screen-k" class="btn"
+          style="flex: 1; border: none; border-radius: 0; line-height: 1.2; padding: 2px 5px; height: auto; font-size: 9px;">Screen</button>
+        <button id="btn-screen-s" class="btn"
+          style="flex: 1; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0; line-height: 1.2; padding: 2px 5px; height: auto; font-size: 8px; opacity: 0.8;">Save</button>
+      </div>
+      <button id="btn-generate" class="btn">Process</button>
+      <button id="btn-conversation" class="btn">Convo</button>
+      <div id="session-timer"
+        style="padding: 4px 10px; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.75); font-weight: 600; font-size: 13px; font-family: 'Consolas', 'Courier New', monospace; display: flex; align-items: center; gap: 6px; flex-shrink: 0; letter-spacing: 1.5px; transition: all 0.5s ease;">
+        <span id="session-timer-text">0:00:00</span>
+        <span id="session-timer-inf" style="opacity: 0.55; font-size: 14px; font-weight: 400;">&infin;</span>
+      </div>
+      <div class="session-btn-group">
+        <button id="btn-session-start" class="session-btn">Start</button>
+        <button id="btn-session-stop" class="session-btn">Pause</button>
+        <button id="btn-session-end" class="session-btn">End</button>
+      </div>
+    </div>
+
+    <div class="section" id="transcript-section">
+      <div class="section-header">
+        <span>Live Transcript</span>
+        <span style="font-size: 11px; cursor: default; color: rgba(255,255,255,0.4); font-family: monospace;"
+          onclick="window.clearTranscript(); this.textContent = '[cleared!]'; this.style.color = '#fff'; setTimeout(() => { this.textContent = '[clear]'; this.style.color = 'rgba(255,255,255,0.4)'; }, 2000);">[clear]</span>
+      </div>
+      <div id="transcript-area" contenteditable="true"></div>
+    </div>
+
+    <!-- Hidden data container for conversation tracking -->
+    <div id="conversation-area" style="display: none;"></div>
+
+    <div class="section" id="response-section">
+      <div class="section-header">
+        <span>AI Assistant</span>
+        <span style="font-size: 11px; cursor: default; color: rgba(255,255,255,0.4); font-family: monospace;"
+          onclick="navigator.clipboard.writeText(document.getElementById('response-area').innerText); this.textContent = '[copied!]'; this.style.color = '#4CAF50'; setTimeout(() => { this.textContent = '[copy]'; this.style.color = 'rgba(255,255,255,0.4)'; }, 2000);">[copy]</span>
+      </div>
+      <div id="response-area"></div>
+    </div>
+
+    <!-- ── Log Drawer — sits just above the status bar, hidden by default ── -->
+
+    <div id="status-bar" style="justify-content: space-between; gap: 10px; padding-right: 8px;">
+      <div class="status-indicator" style="flex-shrink: 0; min-width: 0;">
+        <div id="status-dot" class="dot"></div>
+        <span id="status-text">Ready</span>
+        <span id="auto-mode-indicator">Smart</span>
+        <span id="practice-indicator" style="display: none;">Practice</span>
+        <span id="hints-toggle" style="display: none;">Hints</span>
+        <span id="status-bar-hotkeys" class="sb-fit" data-fit-order="3"
+          style="margin-left: 10px; color: rgba(255,255,255,0.25); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; cursor: default; white-space: nowrap;">Hotkeys</span>
+        <!-- ── Log toggle button ── -->
+        <span id="btn-toggle-log" class="sb-fit" data-fit-order="4"
+          style="margin-left: 6px; color: rgba(255,255,255,0.25); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; cursor: default; white-space: nowrap;"
+          onclick="window.toggleLogDrawer()">log</span>
+        <span id="btn-toggle-usage"
+          onclick="window.toggleUsageDrawer()">usage</span>
+        <a class="coffee-link coffee-chip" href="#" target="_blank">&#9749; Buy me a coffee</a>
+      </div>
+      <!-- Middle container injected by setup.js will go here -->
+      <div style="display: flex; gap: 10px; align-items: center; font-size: 11px; flex-shrink: 0; white-space: nowrap;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <div
+            style="width: 40px; height: 4px; background: rgba(255, 255, 255, 0.05); border-radius: 999px; position: relative; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div id="volume-bar"
+              style="height: 100%; background: #00d4ff; border-radius: 999px; width: 0%; transition: width 0.1s;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+
+  <script src="js/setup.js"></script>
+  <script src="js/streaming-ai.js"></script>
+  <script src="js/practice.js"></script>
+  <div id="log-drawer"></div>
+  <div id="usage-drawer">
+    <div class="ud-title">This session</div>
+    <div class="ud-row"><span>AI answers</span><b id="ud-ai">$0.0000</b><i id="ud-ai-sub"></i></div>
+    <div class="ud-row"><span>Transcription</span><b id="ud-tr">$0.0000</b><i id="ud-tr-sub"></i></div>
+    <div class="ud-row ud-total"><span>Total</span><b id="ud-total">$0.0000</b><i></i></div>
+    <div class="ud-title">OpenAI balance</div>
+    <div class="ud-balance"><b id="ud-left">Not set</b><span id="ud-left-note"></span></div>
+    <div class="ud-set">
+      <input id="ud-balance-input" type="number" min="0" step="0.01" placeholder="Current balance, e.g. 9.85">
+      <button id="ud-balance-save" type="button">Set</button>
+    </div>
+    <div class="ud-help">OpenAI doesn't let apps read your balance. Enter it from platform.openai.com &rarr; Settings &rarr; Billing and this counts down as you use the app.</div>
+  </div>
+</body>
+
+</html>
