@@ -155,7 +155,7 @@ async def practice_questions(data: Dict[str, Any]):
         line = line.strip().lstrip('-*0123456789. ').strip()
         for prefix, kind in (('MAIN:', 'main'), ('CODE:', 'coding')):
             if line.upper().startswith(prefix) and line[len(prefix):].strip():
-                questions.append({"kind": kind, "text": line[len(prefix):].strip()})
+                questions.append({"kind": kind, "text": line[len(prefix):].strip().replace('`', '')})
     if not questions:
         return {"status": "error", "error": "Could not generate questions, try again"}
     PRACTICE_DIR.mkdir(parents=True, exist_ok=True)
@@ -168,10 +168,36 @@ PRACTICE_FOLLOWUP_INSTRUCTIONS = (
     "You are the interviewer in a mock interview. You get your question, the candidate's answer (speech-to-text, "
     "may have small errors) and their real background. Decide whether to ask ONE follow-up, the way a real "
     "interviewer drills in: when the answer was vague, skipped how something actually worked, made a claim worth "
-    "probing (a tool, a number, an architecture), or does not match their background. Otherwise move on; about two "
-    "of every three answers should move on. Reply with exactly NEXT to move on, or with only the follow-up question, "
-    "spoken naturally in one or two sentences."
+    "probing (a tool, a number, an architecture), or does not match their background. A clear, specific answer moves "
+    "on even if it mentions tools or numbers; about two of every three answers should move on. Never ask about a topic "
+    "that one of the QUESTIONS STILL TO COME already covers. Reply with exactly NEXT to move on, or with only the "
+    "follow-up question, spoken naturally in one or two sentences, no markdown."
 )
+
+
+# Words that say nothing about a question's topic ("challenges you faced", "walk me through")
+_TOPIC_STOP = set('''about above after again also because been before being both could does doing during each
+elaborate example experience explain from give have having into just like more most much only other over same
+should some such tell than that their them then there these they this those through very walk what when where
+which while will with would your yours challenge challenges faced face facing handle handled implement
+implemented implementing approach process project projects role work worked working specific specifically
+overcome describe share talk thing things time team improve improved ensure ensured make made used using'''.split())
+
+
+def _topic_words(text: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9+#]+", text.lower()) if len(w) >= 4 and w not in _TOPIC_STOP}
+
+
+def _repeats_upcoming(follow_up: str, upcoming: list) -> bool:
+    """True when a follow-up is mostly about the same things as a question still to come.
+    The model is told to avoid these, but doesn't always; this is the reliable check."""
+    a = _topic_words(follow_up)
+    for q in upcoming:
+        b = _topic_words(q)
+        shared = a & b
+        if len(shared) >= 2 and len(shared) >= 0.5 * min(len(a), len(b)):
+            return True
+    return False
 
 
 @router.post('/practice/next')
@@ -187,12 +213,18 @@ async def practice_next(data: Dict[str, Any]):
     user = (f"--- CANDIDATE BACKGROUND ---\n{_practice_background(ctx, 6000)}\n\n"
             f"YOUR QUESTION: {data.get('question', '')}\n\nCANDIDATE ANSWER: {answer or '(no spoken answer)'}"
             + (f"\n\nCANDIDATE CODE:\n{code[:4000]}" if code else ""))
+    upcoming = [str(q).strip() for q in (data.get('upcoming') or []) if str(q).strip()][:12]
+    if upcoming:
+        user += "\n\nQUESTIONS STILL TO COME (don't ask about these):\n" + "\n".join(f"- {q}" for q in upcoming)
     try:
         text = await practice_complete(PRACTICE_FOLLOWUP_INSTRUCTIONS, user, max_tokens=120)
     except Exception as e:
         print(f"[PRACTICE] follow-up error: {e}")
         return {"status": "ok", "follow_up": ""}  # never block the round on this
-    follow_up = "" if not text or text.strip().upper().startswith("NEXT") else text.strip().strip('"')
+    follow_up = "" if not text or text.strip().upper().startswith("NEXT") else text.strip().strip('"').replace('`', '')
+    if follow_up and upcoming and _repeats_upcoming(follow_up, upcoming):
+        print(f"[PRACTICE] follow-up dropped, a later question covers it: {follow_up[:80]}")
+        follow_up = ""
     return {"status": "ok", "follow_up": follow_up}
 
 

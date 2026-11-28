@@ -135,6 +135,8 @@ window.refreshUsage = async ({ outOfCredits = false } = {}) => {
   set('ud-tr', money(u.transcription_cost));
   set('ud-tr-sub', `${((u.transcription_seconds || 0) / 60).toFixed(1)} min of audio (both sides count in Smart mode)`);
   set('ud-total', money(total));
+  const costEl = document.getElementById('api-cost');
+  if (costEl && window.isSessionActive) costEl.innerText = total < 1.00 ? (total * 100).toFixed(2) + '¢' : '$' + total.toFixed(2);
 
   const chip = document.getElementById('btn-toggle-usage');
   const box = document.querySelector('#usage-drawer .ud-balance');
@@ -144,7 +146,7 @@ window.refreshUsage = async ({ outOfCredits = false } = {}) => {
     state = bal.outOfCredits || left <= 0.005 ? 'empty' : left < LOW_BALANCE ? 'low' : '';
     set('ud-left', bal.outOfCredits ? 'Out of credits' : '≈ ' + money(left, left < 10 ? 4 : 2) + ' left');
     set('ud-left-note', `${money(bal.spent, 4)} used since you set ${money(bal.amount, 2)} on ${new Date(bal.setAt).toLocaleDateString()}`);
-    if (chip) chip.textContent = bal.outOfCredits ? 'no credits' : money(left, 2);
+    if (chip) chip.textContent = bal.outOfCredits ? 'no credits' : money(left, 2) + ' left';
   } else {
     set('ud-left', 'Not set');
     set('ud-left-note', '');
@@ -192,7 +194,8 @@ function fitStatusBar() {
   });
   const crowded = () => {
     const stats = middle.firstElementChild;
-    return middle.scrollWidth > middle.clientWidth + 1 ||
+    const text = document.getElementById('status-text');
+    return middle.scrollWidth > middle.clientWidth + 1 || (text && text.scrollWidth > text.clientWidth + 1) ||
       (stats && stats.getBoundingClientRect().left < left.getBoundingClientRect().right + 8);
   };
   for (const el of items) {

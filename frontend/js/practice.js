@@ -12,7 +12,7 @@
     const API = 'http://127.0.0.1:5050';
     const SILENCE_MS = 3000;        // quiet this long after speaking = answer finished
     const MIN_SPEECH_MS = 400;      // a cough or "um" alone doesn't count as an answer
-    const MAX_FOLLOWUPS = 2;        // per main question
+    const MAX_FOLLOWUPS = 1;        // per main question
     const AFTER_VOICE_MS = 300;     // the interviewer's voice fades before the mic counts
 
     const $ = (id) => document.getElementById(id);
@@ -51,7 +51,7 @@
         background: rgba(0,0,0,0.35); color: #e8e8e8; border: 1px solid rgba(255,255,255,0.1);
         border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.5; outline: none;
       }
-      .pr-panel textarea.code { font-family: Consolas, 'Courier New', monospace; font-size: 12px; }
+      .pr-panel textarea.code { font-family: Consolas, 'Courier New', monospace; font-size: 12px; min-height: 70px; }
       .pr-row { display: flex; gap: 8px; }
       .pr-btn {
         padding: 6px 14px; border-radius: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.8px;
@@ -103,7 +103,7 @@
         if (!ed) return false;
         P.queue = ed.value.split('\n').map(l => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean).map(l => {
             const coding = /^\[coding\]\s*/i.test(l);
-            return { kind: coding ? 'coding' : 'main', text: l.replace(/^\[coding\]\s*/i, '') };
+            return { kind: coding ? 'coding' : 'main', text: l.replace(/^\[coding\]\s*/i, '').replace(/`/g, '') };
         });
         P.idx = 0;
         return true;
@@ -389,11 +389,13 @@
 
         // Answer panel: hints (if on) and, for coding, the code box
         const p = panel(`
-          <div class="pr-title">Question ${P.idx + 1} of ${P.queue.length}${kind === 'followup' ? ' &middot; follow-up' : coding ? ' &middot; coding' : ''}</div>
+          <div class="pr-row" style="align-items: center; justify-content: space-between;">
+            <div class="pr-title">Question ${P.idx + 1} of ${P.queue.length}${kind === 'followup' ? ' &middot; follow-up' : coding ? ' &middot; coding' : ''}</div>
+            ${coding ? '<button class="pr-btn" id="pr-submit" type="button">Submit</button>' : ''}
+          </div>
           ${P.hints ? '<div class="pr-hint" id="pr-hint">Hints...</div>' : '<div class="pr-note">Answer out loud. Space = done, or just stop talking.</div>'}
           <div class="pr-answer dim" id="pr-answer">Waiting for the question...</div>
-          ${coding ? `<textarea id="pr-code" class="code" spellcheck="false" placeholder="Type your solution here while you explain it"></textarea>
-                     <div class="pr-row"><button class="pr-btn" id="pr-submit" type="button">Submit</button></div>` : ''}`);
+          ${coding ? '<textarea id="pr-code" class="code" spellcheck="false" placeholder="Type your solution here while you explain it"></textarea>' : ''}`);
         let hint = '';
         if (P.hints) {
             post('/practice/hint', { question: text }).then(j => {
@@ -449,7 +451,8 @@
             for (let f = 0; f < MAX_FOLLOWUPS && alive(); f++) {
                 status('Thinking...');
                 let follow = '';
-                try { follow = (await post('/practice/next', { question: lastQ, answer: result.said, code: result.code })).follow_up || ''; } catch (e) { }
+                const upcoming = P.queue.slice(P.idx + 1).map(x => x.text);
+                try { follow = (await post('/practice/next', { question: lastQ, answer: result.said, code: result.code, upcoming })).follow_up || ''; } catch (e) { }
                 if (!follow || !alive()) break;
                 result = await ask(follow, 'followup', null, alive);
                 if (!result || !alive()) return;

@@ -422,6 +422,19 @@ body.mini #mini-icon:hover .mini-dot {
   gap: 5px;
 }
 
+/* Chips keep their size; only the status text gives way, with "..." */
+.status-indicator > * {
+  flex-shrink: 0;
+}
+
+#status-text {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dot {
   width: 7px;
   height: 7px;

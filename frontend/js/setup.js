@@ -1906,7 +1906,7 @@ async function endSession() {
             const middleDiv = document.createElement('div');
             // flex margin-right: auto serves to push the rest to the right
             middleDiv.id = "status-bar-middle";
-            middleDiv.style.cssText = 'display: flex; align-items: center; gap: 12px; flex: 1; justify-content: flex-end; padding-right: 12px; z-index: 10; font-size: 10px; min-width: 0; overflow: visible;';
+            middleDiv.style.cssText = 'display: flex; align-items: center; gap: 12px; flex: 1 0 auto; justify-content: flex-end; padding-right: 12px; z-index: 10; font-size: 10px; min-width: 0; overflow: visible;';
             middleDiv.innerHTML = `
                 <!-- Unified Stats Group -->
                 <div style="display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.05); padding: 3px 10px; border-radius: 8px; font-family: 'Consolas', 'Courier New', monospace; font-size: 9px; white-space: nowrap; letter-spacing: 0.4px;">
