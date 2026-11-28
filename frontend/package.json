@@ -1,6 +1,6 @@
 {
   "name": "windows-runtime-host",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "Interview Assistant - Secure Windows Runtime Host",
   "author": "mjulez70 <mjulez70@gmail.com>",
   "productName": "Interview Assistant",
@@ -9,6 +9,7 @@
     "start": "npm run electron",
     "start:dev": "concurrently --kill-others \"npm run electron\" \"cd ../backend && .venv-build\\Scripts\\python -m uvicorn main:app --port 5050\"",
     "electron": "electron .",
+    "screenshots": "concurrently --kill-others \"electron . --screenshots\" \"cd ../backend && .venv-build\\Scripts\\python -m uvicorn main:app --port 5050\"",
     "prebuild": "node bump-version.js",
     "obfuscate": "node scripts/obfuscate.js obfuscate",
     "restore": "node scripts/obfuscate.js restore",

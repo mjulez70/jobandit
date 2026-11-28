@@ -21,6 +21,10 @@ let backendLogBuffer = []; // Buffer logs that fire before window is ready
 const BACKEND_TOKEN = require('crypto').randomBytes(32).toString('hex');
 ipcMain.on('get-backend-token', (event) => { event.returnValue = app.isPackaged ? BACKEND_TOKEN : ''; });
 
+// Started with --screenshots (npm run screenshots): the windows show up in screenshots and
+// screen recordings, for taking your own pictures and demo videos of the app.
+const SHOW_IN_CAPTURE = process.argv.includes('--screenshots');
+
 // ============ FILE LOGGER ============
 const LOG_FILE = path.join(app.getPath('userData'), 'app-log.txt');
 
@@ -490,7 +494,7 @@ function createWindow() {
     },
   });
 
-  win.setContentProtection(true);
+  win.setContentProtection(!SHOW_IN_CAPTURE);
   win.loadFile(path.join(__dirname, 'index.html'));
 
   win.webContents.once('dom-ready', () => {
@@ -592,7 +596,7 @@ function createConvoWindow() {
     }
   });
 
-  convoWin.setContentProtection(true);
+  convoWin.setContentProtection(!SHOW_IN_CAPTURE);
   convoWin.loadFile(path.join(__dirname, 'convo.html'));
 
   convoWin.on('focus', () => {

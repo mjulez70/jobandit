@@ -14,9 +14,8 @@ It hears **both sides of the call at once**, tells who is speaking, and answers 
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows">
 </p>
 
-<!-- DEMO: add a 30-45 second GIF of Practice mode here (question read aloud, your answer, follow-up, round review)
-<p align="center"><img src="docs/demo.gif" width="760" alt="Practice mode demo"></p>
--->
+<p align="center"><img src="docs/demo.gif" width="760" alt="Practice mode: questions written from the resume, asked out loud, answered out loud, a follow-up, a coding question, then a review of every answer"></p>
+<p align="center"><sub>A real Practice round, sped up. The candidate (Jordan Lee) and the job are made up for this demo.</sub></p>
 
 > **No subscription. No account. No time limits. MIT licensed.**
 > You bring your own OpenAI key (an hour of live use costs roughly 40¢), and Practice mode can run free on a Groq key.
@@ -99,9 +98,14 @@ There are good free tools in this space. This is how they differ, taken from eac
 3. Optional: click **Generate** under Talking Points, then edit the brief.
 4. **Create Session**, then **Start**.
 
-<!-- SCREENSHOTS: add the setup screen, a live session, and a Practice round review here
-<p align="center"><img src="docs/setup.png" width="380"> <img src="docs/practice.png" width="380"></p>
--->
+<p align="center">
+  <img src="docs/setup-practice.png" width="400" alt="Setup screen in Practice mode">
+  <img src="docs/practice-questions.png" width="400" alt="Questions written from the resume and the job description">
+</p>
+<p align="center">
+  <img src="docs/practice-followup.png" width="400" alt="A follow-up question drilling into the last answer">
+  <img src="docs/practice-review.png" width="400" alt="Round review: verdict, covered, missed, what to say next time">
+</p>
 
 ## Hotkeys
 
