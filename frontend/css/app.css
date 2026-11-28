@@ -590,16 +590,6 @@ body.mini #mini-icon:hover .mini-dot {
   color: rgba(255, 210, 140, 0.95);
 }
 
-.coffee-chip {
-  margin-left: 6px;
-  font-size: 9px;
-  letter-spacing: 0.5px;
-  border: 1px solid rgba(255, 200, 120, 0.2);
-  padding: 2px 6px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
 #btn-toggle-usage {
   margin-left: 6px;
   color: rgba(255, 255, 255, 0.25);

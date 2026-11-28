@@ -1,7 +1,7 @@
 # Jobandit
 
-**A free, open-source AI interview copilot and mock-interview coach for Windows.**
-It hears **both sides of the call at once**, tells who is speaking, and answers by itself when a question is finished. It knows your resume and the job description, so its cues come from *your* experience. Or it runs a full mock interview out loud and reviews every answer.
+**A free, open-source AI interview copilot for Windows.**
+It hears **both sides of the call at once**, tells who is speaking, and answers by itself the moment a question is finished, even when the interviewer cuts you off with a new one. It knows your resume and the job description, so its answers come from *your* experience. It solves coding questions out loud or from a screenshot, and when you want to prepare, it runs a full mock interview and reviews every answer.
 
 <p align="center">
   <a href="https://github.com/mjulez70/jobandit/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20installer-2ea44f?style=for-the-badge&logo=windows"></a>
@@ -14,8 +14,8 @@ It hears **both sides of the call at once**, tells who is speaking, and answers 
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows">
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="760" alt="Practice mode: questions written from the resume, asked out loud, answered out loud, a follow-up, a coding question, then a review of every answer"></p>
-<p align="center"><sub>A real Practice round, sped up. The candidate (Jordan Lee) and the job are made up for this demo.</sub></p>
+<p align="center"><img src="docs/live-demo.gif" width="760" alt="Live interview: the interviewer's question is transcribed and answered automatically, both sides are labelled, an interruption gets its own answer, a coding question and a screenshot are solved"></p>
+<p align="center"><sub>A real Live session, sped up: the interviewer and the candidate are recorded voices, everything else is the app. The candidate (Jordan Lee), the job and the company are made up for this demo.</sub></p>
 
 > **No subscription. No account. No time limits. MIT licensed.**
 > You bring your own OpenAI key (an hour of live use costs roughly 40¢), and Practice mode can run free on a Groq key.
@@ -26,7 +26,48 @@ It hears **both sides of the call at once**, tells who is speaking, and answers 
 
 ## Features
 
-### Practice mode: a mock interviewer that knows your resume
+### Smart Interview: hears both sides and answers by itself
+The interviewer comes through **system audio** and you through the **microphone**, captured at the same time and transcribed live as two labelled speakers ("Interviewer" and "Me"). Then:
+- **It answers automatically** as soon as the interviewer finishes a question. No hotkey, no copy and paste. A new answer replaces the old one only when it starts arriving.
+- **It knows when a question is really finished:** the interviewer's "oh", "okay", "hm" and half-sentences don't trigger an answer, and a stray "?" from the speech-to-text isn't trusted on its own.
+- **It handles back-and-forth.** If you ask a clarifying question, it waits for the interviewer's reply and then answers using the whole exchange, and it never answers your own question for you.
+- **It keeps up when you're interrupted.** If the interviewer cuts in mid-answer with a sharper question, it answers the *new* question, using what you'd already said.
+- **It filters echo.** Speaker sound leaking into your mic, or your own voice looping back through a headset, is dropped, while your real answers are kept.
+- **It keeps what you said** next to each suggested answer, so [Answer Review](#answer-review) can compare the two afterwards.
+- **Cue Mode** makes the answers short bullet cues, so you speak in your own words instead of reading.
+
+Turn it on with the **Smart Interview** checkbox when creating a session, or with **Ctrl+Alt+A**.
+
+<p align="center"><img src="docs/live-interruption.png" width="640" alt="The interviewer interrupts the candidate mid-answer; both sides are labelled and the new question is answered"></p>
+
+### Live sessions
+- **Live transcription** of the interviewer (system audio) and you (microphone), shown as two labelled speakers.
+- **Manual mode** if you prefer: start system audio or the mic yourself and press **Ctrl+Enter** to answer.
+- **Cue Mode:** 3–5 short bullet cues instead of a script, so you answer in your own words.
+- **ESL Mode:** short, simple sentences.
+- **Coding questions out loud:** working code with syntax highlighting and a copy button, in the language you chose.
+- **Screenshots:** one key (Ctrl+K) reads the coding problem or diagram on your screen and solves it.
+- **Grounded in your experience:** names a tool only at the job your resume lists it under, and never invents numbers.
+
+<p align="center">
+  <img src="docs/live-coding-answer.png" width="400" alt="A coding question asked out loud, answered with highlighted Python">
+  <img src="docs/live-screenshot-solve.png" width="400" alt="A coding problem on screen solved from a screenshot">
+</p>
+
+### Talking Points
+One click turns your resume and the job description into a short brief of the experience that matters for that job, plus how to answer. Edit it and add your own rules ("say watermark, not CDC"); every answer follows them.
+
+<p align="center"><img src="docs/live-setup-talking-points.png" width="560" alt="Setup screen with Smart Interview on and Talking Points generated from the resume"></p>
+
+### Conversation window
+**Ctrl+Alt+C** opens the whole session in a second window: every question, every answer (with code), response times and cost. Export it as a file when you're done.
+
+<p align="center"><img src="docs/convo-window.png" width="340" alt="Conversation window with the session history, timings and cost"></p>
+
+### Answer Review
+Every session keeps the questions, the suggestions and what you actually said. **Critique** compares them and tells you what to fix.
+
+### Bonus: Practice mode, a mock interviewer that knows your resume
 - Writes realistic questions from **your resume and the job description**: your real projects, the skills the job asks for, and the gaps between them.
 - **Reads them out loud** in a natural voice and listens hands-free. Your answer ends when you stop talking (or press Space).
 - **Follows up** when an answer is vague, the way a real interviewer drills in.
@@ -35,30 +76,12 @@ It hears **both sides of the call at once**, tells who is speaking, and answers 
 - **Never repeats a question** for the same job. Pick the focus: mixed, behavioural, technical, or coding.
 - **Free with a Groq key** (optional). Without one it uses your OpenAI key, about 10¢ a round.
 
-### Smart Interview: hears both sides and answers by itself
-The interviewer comes through **system audio** and you through the **microphone**, captured at the same time and transcribed live as two labelled speakers ("Interviewer" and "Me"). Then:
-- **It answers automatically** as soon as the interviewer finishes a question. No hotkey, no copy and paste. A new answer replaces the old one only when it starts arriving.
-- **It knows when a question is really finished:** the interviewer's "oh", "okay", "hm" and half-sentences don't trigger an answer, and a stray "?" from the speech-to-text isn't trusted on its own.
-- **It handles back-and-forth.** If you ask a clarifying question, it waits for the interviewer's reply and then answers using the whole exchange, and it never answers your own question for you.
-- **It filters echo.** Speaker sound leaking into your mic, or your own voice looping back through a headset, is dropped, while your real answers are kept.
-- **It keeps what you said** next to each suggested answer, so [Answer Review](#answer-review) can compare the two afterwards.
-- **Cue Mode** makes the answers short bullet cues, so you speak in your own words instead of reading.
-
-Turn it on with the **Smart Interview** checkbox when creating a session, or with **Ctrl+Alt+A**.
-
-### Live sessions
-- **Live transcription** of the interviewer (system audio) and you (microphone), shown as two labelled speakers.
-- **Manual mode** if you prefer: start system audio or the mic yourself and press **Ctrl+Enter** to answer.
-- **Cue Mode:** 3–5 short bullet cues instead of a script, so you answer in your own words.
-- **ESL Mode:** short, simple sentences.
-- **Screenshots:** solve the coding problem or diagram on your screen.
-- **Grounded in your experience:** names a tool only at the job your resume lists it under, and never invents numbers.
-
-### Talking Points
-One click turns your resume and the job description into a short brief of the experience that matters for that job, plus how to answer. Edit it and add your own rules ("say watermark, not CDC"); every answer follows them.
-
-### Answer Review
-Every session keeps the questions, the suggestions and what you actually said. **Critique** compares them and tells you what to fix.
+<p align="center"><img src="docs/demo.gif" width="680" alt="Practice mode: questions written from the resume, asked out loud, answered out loud, a follow-up, a coding question, then a review of every answer"></p>
+<p align="center"><sub>A real Practice round, sped up, with the same made-up candidate.</sub></p>
+<p align="center">
+  <img src="docs/practice-followup.png" width="400" alt="A follow-up question drilling into the last answer">
+  <img src="docs/practice-review.png" width="400" alt="Round review: verdict, covered, missed, what to say next time">
+</p>
 
 ---
 
@@ -97,15 +120,6 @@ There are good free tools in this space. This is how they differ, taken from eac
 2. Paste your OpenAI key (and optionally a Groq key for Practice).
 3. Optional: click **Generate** under Talking Points, then edit the brief.
 4. **Create Session**, then **Start**.
-
-<p align="center">
-  <img src="docs/setup-practice.png" width="400" alt="Setup screen in Practice mode">
-  <img src="docs/practice-questions.png" width="400" alt="Questions written from the resume and the job description">
-</p>
-<p align="center">
-  <img src="docs/practice-followup.png" width="400" alt="A follow-up question drilling into the last answer">
-  <img src="docs/practice-review.png" width="400" alt="Round review: verdict, covered, missed, what to say next time">
-</p>
 
 ## Hotkeys
 
