@@ -20,7 +20,18 @@ It hears **both sides of the call at once**, tells who is speaking, and answers 
 > **No subscription. No account. No time limits. MIT licensed.**
 > You bring your own OpenAI key (an hour of live use costs roughly 40¢), and Practice mode can run free on a Groq key.
 
-**On this page:** [Features](#features) · [How it compares](#how-it-compares) · [Install](#install) · [Quick start](#quick-start) · [Honest limits](#honest-limits) · [FAQ](#faq) · [Privacy](#privacy) · [Costs](#what-it-costs-to-use) · [Roadmap](#roadmap) · [Build from source](#build-from-source) · [Contributing](#contributing)
+**On this page:** [Why I built this](#why-i-built-this) · [Features](#features) · [How it compares](#how-it-compares) · [Install](#install) · [Quick start](#quick-start) · [Honest limits](#honest-limits) · [FAQ](#faq) · [Privacy](#privacy) · [Costs](#what-it-costs-to-use) · [Roadmap](#roadmap) · [Build from source](#build-from-source) · [Contributing](#contributing) · [Help wanted: Mac](#help-wanted-mac-support)
+
+---
+
+## Why I built this
+I'm a data engineer. ETL pipelines and SQL are my world, not desktop apps; I still look up how to write a Python loop.
+
+During my last job search I paid for a commercial interview assistant. It didn't work out for me, and I didn't get my credits' worth. So I decided to build my own, with a lot of help from AI coding tools. Three months later I had something rough that worked well enough to act as a notes board in front of me: it kept me on track and stopped me drifting off topic in my answers.
+
+I landed a contract role during that search. I'd give the app maybe 20 to 30 percent of the credit; the rest was applying only for jobs I could actually do. Since then it has grown into what you see here: two-sided transcription, answers grounded in your own resume, a mock-interviewer for practice, and reviews of every answer.
+
+It's free and open source because I want people to use it, test it, break it and tell me. If it helps you prepare, that's the whole point.
 
 ---
 
@@ -187,7 +198,7 @@ Ideas, not promises. Open an issue if one matters to you.
 - **"Based on" line:** show which resume line each answer came from, and flag what's *not* on your resume.
 - **Optional free answer mode** on Groq or Gemini, clearly labelled, for light use.
 - **Offline option** with local models.
-- **Mac support.**
+- **Mac support:** [help wanted](#help-wanted-mac-support).
 
 ---
 
@@ -253,7 +264,15 @@ Issues and pull requests are welcome. Good places to start:
 - a Mac or Linux port of the audio capture;
 - anything on the [roadmap](#roadmap).
 
-Run the app with `npm run start:dev`, change one thing, and open a pull request with a short description of what and why. To try a packaged build, use `build-local.bat`.
+Run the app with `npm run start:dev`, change one thing, and open a pull request with a short description of what and why. To try a packaged build, use `build-local.bat`. Contributors are credited in the release notes and here in the README.
+
+### Help wanted: Mac support
+I don't own a Mac, so I can't build or test one. If you do, this is the most useful thing you could contribute. What it involves:
+- **System audio:** Windows uses loopback capture through Electron; macOS needs a different route (ScreenCaptureKit audio on macOS 13+, or a virtual audio device such as BlackHole).
+- **The backend:** the Python/FastAPI backend is packaged with PyInstaller, which has to run on a Mac to produce a Mac build.
+- **Packaging:** an electron-builder `mac` target (`.dmg`), and handling the macOS screen-recording and microphone permissions.
+
+Open an issue to say you're on it, so work isn't duplicated. A working Mac build gets you credited in the README and in the release.
 
 ---
 
